@@ -18,6 +18,13 @@ const nextConfig = {
       // Temporary (307) so browsers don't cache it and the target can change later
       { source: '/cv', destination: RESUME_URL, permanent: false },
       { source: '/resume', destination: RESUME_URL, permanent: false },
+      // Per-application links: shubhamshirsekar.dev/for/acme shows the homepage
+      // and PostHog records the visit under UTM source "acme"
+      {
+        source: '/for/:company',
+        destination: '/?utm_source=:company&utm_medium=application',
+        permanent: false,
+      },
     ];
   },
 };
