@@ -27,7 +27,7 @@ const siteDescription =
   'Forward Deployed Engineer shipping production AI agents and integrations over OAuth, MCP and APIs, cutting multi-day workflows to under a few hours. Python and TypeScript. Paris, France.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://shubham-shirsekar.vercel.app'),
+  metadataBase: new URL('https://shubhamshirsekar.dev'),
   title: {
     default: siteTitle,
     template: '%s | Shubham Shirsekar',
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://shubham-shirsekar.vercel.app',
+    url: 'https://shubhamshirsekar.dev',
     siteName: 'Shubham Shirsekar',
     title: siteTitle,
     description: siteDescription,

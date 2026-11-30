@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { projects } from '@/lib/content';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://shubham-shirsekar.vercel.app';
+  const baseUrl = 'https://shubhamshirsekar.dev';
 
   // Static pages
   const staticPages = ['', '/projects', '/about', '/contact'].map((route) => ({

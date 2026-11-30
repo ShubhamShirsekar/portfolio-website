@@ -1,3 +1,9 @@
+// The CV lives on Google Drive. To update it, upload a new version of this
+// same Drive file (Manage versions) so the link never changes.
+// shubhamshirsekar.dev/cv and the site's "Download Resume" buttons point here.
+const RESUME_URL =
+  'https://drive.google.com/file/d/13PTs48cSzH7EdIVKsRum5NEuvmCJx6No/view?usp=sharing';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
@@ -9,6 +15,9 @@ const nextConfig = {
       { source: '/experience', destination: '/about#experience', permanent: true },
       { source: '/education', destination: '/about#education', permanent: true },
       { source: '/skills', destination: '/about#skills', permanent: true },
+      // Temporary (307) so browsers don't cache it and the target can change later
+      { source: '/cv', destination: RESUME_URL, permanent: false },
+      { source: '/resume', destination: RESUME_URL, permanent: false },
     ];
   },
 };

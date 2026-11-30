@@ -29,7 +29,8 @@ export const siteConfig = {
   email: 'shubham.shirsekar@outlook.com',
   linkedin: 'https://linkedin.com/in/shubhamshirsekar21',
   github: 'https://github.com/shubhamshirsekar',
-  resumeUrl: 'https://drive.google.com/file/d/13PTs48cSzH7EdIVKsRum5NEuvmCJx6No/view?usp=sharing',
+  // Redirects to the Drive file; the actual URL is RESUME_URL in next.config.js
+  resumeUrl: '/cv',
 };
 
 // ============================================
