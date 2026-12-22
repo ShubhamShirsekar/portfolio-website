@@ -431,7 +431,7 @@ export const education: Education[] = [
   {
     degree: 'M.Sc. Data Analytics for Business',
     institution: 'KEDGE Business School',
-    years: 'Sept 2025 – Apr 2027',
+    years: 'Graduating 2027',
     logo: '/logos/kedge.png',
     // Square PNG with lots of padding: object-cover on a wide box crops to the wordmark; black -> white
     logoClassName: 'h-9 w-24 sm:h-12 sm:w-32 object-cover brightness-0 invert opacity-90',
@@ -439,7 +439,7 @@ export const education: Education[] = [
   {
     degree: 'Bachelor of Engineering',
     institution: 'University of Mumbai',
-    years: 'Aug 2018 – May 2022',
+    years: 'Graduated 2022',
     logo: '/logos/university-of-mumbai.svg',
     // Dark line-art crest: invert to light (keeps detail)
     logoClassName: 'h-11 w-11 sm:h-14 sm:w-14 object-contain invert opacity-90',
