@@ -34,7 +34,7 @@ function ProjectsSection() {
         <SectionHeading
           index="02"
           title="Featured Projects"
-          subtitle="Production agents, applied AI and the hackathons along the way."
+          subtitle="Production agents, local LLM inference and applied AI along the way."
         />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {featuredProjects.map((project, index) => (

@@ -1,0 +1,91 @@
+---
+title: "Inference Lab: Running a 40B MoE on a 6 GB Laptop GPU"
+slug: "inference-lab"
+summary: "Systems-engineering lab pushing a 39.8B-parameter sparse MoE (Flint v1.1) to 31 tok/s on a 6 GB RTX 4050 laptop: diagnosed mmap paging that hid the real bottleneck, then tuned CPU/GPU offload, Flash Attention and KV-cache quantization (up to 64K context) behind a fail-fast telemetry gate."
+tags: ["LLM Inference", "Systems Engineering", "Benchmarking"]
+tools: ["llama.cpp", "CUDA", "Python", "WSL2", "GGUF", "Linux perf counters"]
+github: "https://github.com/ShubhamShirsekar/inference-lab"
+date: "2026-12"
+featured: true
+---
+
+## Overview
+
+**Inference Lab** is a personal systems-engineering lab on local LLM serving. The question that started it: can a **39.8B-parameter sparse Mixture-of-Experts model** (Recursive's **Flint v1.1**, about 2.5B active parameters per token) run usefully on a laptop with only **6 GB of VRAM**?
+
+*The lab is in progress. Days 0 to 5 are complete and written up in the repository; the batching, prefix-cache and load-test days are next.*
+
+**Hardware:** NVIDIA RTX 4050 Laptop (6 GB VRAM), Intel i5-13420H, 16 GB DDR4 (about 10 GB available to WSL2).
+
+---
+
+## The Problem
+
+Flint's quantized weights are about **12.7 GiB**, twice the GPU's memory. Early runs came back at **0.6 to 1.5 tok/s** with multi-minute waits before the first token. Nothing in the benchmark said why.
+
+---
+
+## What Was Really Going On
+
+Reading server logs next to Linux disk counters showed that neither the GPU nor the CPU was the bottleneck:
+
+- **Default `mmap` loading double-cached the model** inside WSL2's page cache, causing roughly **51 GB of SSD reads** while the GPU sat mostly idle
+- **VRAM was under-filled**, leaving about 2.4 GB unused
+- **Slow efficiency cores** stalled every layer of CPU-side expert compute
+
+The earlier runs were archived rather than deleted, so the before/after is documented.
+
+---
+
+## The Fixes
+
+- **Loaded weights without `mmap`** so CPU-offloaded experts stay in host RAM
+- **Tuned the CPU/GPU split** (`--n-cpu-moe`) to fill VRAM up to a safe margin
+- **Pinned 8 threads to the 4 performance cores** (with hyper-threading)
+- **Added a telemetry gate** that fails a run fast on silent paging, GPU or SIMD misconfiguration, or a model that cannot fit in RAM plus VRAM
+
+| Metric | Before | After |
+|--------|--------|-------|
+| Decode speed | 0.6 to 1.5 tok/s | **31 tok/s** |
+| Cold 512-token time to first token | 99 to 364 s | **about 1 s** |
+| Prefill | 5 to 10 tok/s | **about 494 tok/s** |
+| Free VRAM | – | 714 MiB |
+
+At 31 tok/s the setup reaches roughly **35% of a bandwidth-based physical ceiling** (about 87 tok/s), which is in the range expected for mainline `llama.cpp` on MoE models.
+
+---
+
+## Quantization Ladder
+
+Four quantizations were tested under the same flags. Only the smallest (`UD-Q2_K_XL`, 12.7 GiB) fits cleanly; the next (`IQ3_XXS`) is borderline and slower, and the larger ones spill to swap or are blocked by the pre-launch fit gate. On 50 WikiText chunks the smallest also had **lower perplexity and KL divergence than IQ3_XXS**, so it won on fit, speed and quality. The key lesson: a larger quant is only a little slower in an MoE while it fits in memory, then collapses by 5x or more once it does not.
+
+---
+
+## Context Length: Flash Attention and KV-Cache Quantization
+
+Only 14 of Flint's 49 layers use full attention; the other 35 use a sliding window, so the KV cache grows slowly. Testing context from 4K to 64K:
+
+| KV cache | Max clean context | Decode | Top-1 token agreement vs. f16 |
+|----------|------------------|--------|-------------------------------|
+| f16 | 16K | 30.8 tok/s | 100% |
+| **q8_0** (default) | 32K | 29.8 tok/s | **89.3%** |
+| q4_0 (long-context mode) | 64K | 29.4 tok/s | 79.3% |
+
+- **Flash Attention was required**, not optional: without it, a 16K context needed a 1.1 GB scratch buffer that spilled out of VRAM. Turning it on saved **907 MiB**
+- **Going over the VRAM limit is a cliff, not a slope:** decode fell about 3x and prefill about 8x once the cache spilled over PCIe
+- **Perplexity alone hid the cost of compression**, so quality was measured with KL divergence and top-1 agreement instead
+- A mixed `q8_0` key / `q4_0` value cache silently fell back to a slow f16 path; the telemetry gate flags this automatically
+
+---
+
+## Roadmap
+
+- **Next:** batch sizes, multi-slot continuous batching, prefix caching, speculative decoding, client-disconnect soak tests and closed/open-loop load testing
+- **Then:** a hardware-adaptive 1-click configurator that probes a machine and generates verified server flags, plus cross-engine runs (`vLLM`, `SGLang`) on free Colab and Kaggle GPUs
+- **Later:** C++ kernel profiling and a Rust terminal client
+
+---
+
+## Links
+
+- Code, raw data and day-by-day write-ups: [GitHub](https://github.com/ShubhamShirsekar/inference-lab)

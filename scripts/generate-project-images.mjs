@@ -33,26 +33,41 @@ ${body}
 
 const art = {};
 
-// 1. Stackmint: agent hub wired to integrations; long workflow bar collapsing to a short one
+// 1. Stackmint: tools feed one agent core; output is a document that passes a human review checkpoint; long workflow collapses to a short one
 art['stackmint-agents'] = (() => {
-  const cx = 600, cy = 360, R = 250, n = 6, parts = [];
-  for (let i = 0; i < n; i++) {
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
-    const x = cx + R * Math.cos(a), y = cy + R * 0.8 * Math.sin(a);
-    const col = [C.blue, C.violet, C.cyan][i % 3];
-    parts.push(`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${col}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 8"/>`);
-    const mx = cx + (x - cx) * 0.55, my = cy + (y - cy) * 0.55;
-    parts.push(`<circle cx="${mx}" cy="${my}" r="5" fill="${col}" filter="url(#glow)"/>`);
-    parts.push(`<rect x="${x - 42}" y="${y - 42}" width="84" height="84" rx="20" fill="#0b0e10" stroke="${col}" stroke-opacity="0.8" stroke-width="2"/>`);
-    parts.push(`<rect x="${x - 18}" y="${y - 10}" width="36" height="6" rx="3" fill="${col}" opacity="0.8"/><rect x="${x - 18}" y="${y + 4}" width="24" height="6" rx="3" fill="${col}" opacity="0.45"/>`);
-  }
-  parts.push(`<circle cx="${cx}" cy="${cy}" r="110" fill="none" stroke="url(#acc)" stroke-opacity="0.25" stroke-width="1"/>`);
-  parts.push(`<rect x="${cx - 70}" y="${cy - 62}" width="140" height="124" rx="34" fill="#0b0e10" stroke="url(#acc)" stroke-width="3" filter="url(#glow)"/>`);
-  parts.push(`<circle cx="${cx - 26}" cy="${cy - 6}" r="10" fill="${C.cyanL}"/><circle cx="${cx + 26}" cy="${cy - 6}" r="10" fill="${C.cyanL}"/>`);
-  parts.push(`<rect x="${cx - 30}" y="${cy + 26}" width="60" height="6" rx="3" fill="${C.violetL}"/>`);
-  parts.push(`<line x1="${cx}" y1="${cy - 62}" x2="${cx}" y2="${cy - 92}" stroke="${C.violetL}" stroke-width="3"/><circle cx="${cx}" cy="${cy - 98}" r="7" fill="${C.violetL}"/>`);
-  parts.push(`<rect x="120" y="680" width="560" height="10" rx="5" fill="#ffffff" opacity="0.08"/>`);
-  parts.push(`<rect x="120" y="700" width="90" height="10" rx="5" fill="url(#acc)"/>`);
+  const parts = [], cx = 600, cy = 360;
+  const cols = [C.blue, C.violet, C.cyan, C.blueL, C.violetL, C.cyanL];
+  // Integration tiles, left (3) and bottom/top spread, all wired to the core
+  const left = [[190, 150], [150, 360], [190, 570]];
+  left.forEach(([x, y], i) => {
+    const col = cols[i];
+    parts.push(`<path d="M${x + 56} ${y} C ${x + 190} ${y}, ${cx - 210} ${cy}, ${cx - 105} ${cy}" stroke="${col}" stroke-opacity="0.5" stroke-width="2" fill="none" stroke-dasharray="6 8"/>`);
+    parts.push(`<circle cx="${x + 200}" cy="${(y + cy) / 2 + (y - cy) * 0.0}" r="5" fill="${col}" filter="url(#glow)"/>`);
+    parts.push(`<rect x="${x - 56}" y="${y - 44}" width="112" height="88" rx="16" fill="#0b0e10" stroke="${col}" stroke-opacity="0.85" stroke-width="2"/>`);
+    parts.push(`<circle cx="${x - 26}" cy="${y - 10}" r="9" fill="${col}" opacity="0.85"/>`);
+    parts.push(`<rect x="${x - 6}" y="${y - 16}" width="46" height="6" rx="3" fill="${col}" opacity="0.8"/><rect x="${x - 6}" y="${y - 4}" width="30" height="6" rx="3" fill="${col}" opacity="0.45"/>`);
+    parts.push(`<rect x="${x - 38}" y="${y + 16}" width="76" height="6" rx="3" fill="#ffffff" opacity="0.12"/>`);
+  });
+  // Agent core: hexagon with orbit rings and a spark
+  const hex = (r) => Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 6 + (k * Math.PI) / 3; return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+  parts.push(`<circle cx="${cx}" cy="${cy}" r="170" fill="none" stroke="url(#acc)" stroke-opacity="0.18"/>`);
+  parts.push(`<circle cx="${cx}" cy="${cy}" r="130" fill="none" stroke="url(#acc)" stroke-opacity="0.3" stroke-dasharray="3 9"/>`);
+  parts.push(`<polygon points="${hex(104)}" fill="#0b0e10" stroke="url(#acc)" stroke-width="3" filter="url(#glow)"/>`);
+  parts.push(`<polygon points="${hex(66)}" fill="${C.blue}" fill-opacity="0.08" stroke="${C.cyanL}" stroke-opacity="0.7" stroke-width="2"/>`);
+  parts.push(`<path d="M${cx + 8} ${cy - 40} L${cx - 22} ${cy + 4} L${cx - 2} ${cy + 4} L${cx - 10} ${cy + 40} L${cx + 24} ${cy - 8} L${cx + 4} ${cy - 8} Z" fill="${C.violetL}" filter="url(#glow)"/>`);
+  // Output: document with scored sections, approved by a human checkpoint
+  const dx = 930, dy = 310;
+  parts.push(`<path d="M${cx + 105} ${cy} C ${cx + 170} ${cy}, ${dx - 130} ${dy + 50}, ${dx - 70} ${dy + 50}" stroke="${C.violet}" stroke-opacity="0.6" stroke-width="2.5" fill="none" filter="url(#glow)"/>`);
+  parts.push(`<rect x="${dx - 70}" y="${dy - 110}" width="190" height="250" rx="14" fill="#0b0e10" stroke="url(#acc)" stroke-width="2.5"/>`);
+  parts.push(`<rect x="${dx - 46}" y="${dy - 80}" width="110" height="10" rx="5" fill="${C.violetL}"/>`);
+  [[-52, 140], [-34, 120], [-16, 130], [2, 90]].forEach(([o, w], i) => parts.push(`<rect x="${dx - 46}" y="${dy + o}" width="${w}" height="7" rx="3.5" fill="#ffffff" opacity="${0.12 + (i % 2) * 0.06}"/>`));
+  parts.push(`<rect x="${dx - 46}" y="${dy + 26}" width="140" height="50" rx="8" fill="${C.cyan}" fill-opacity="0.1" stroke="${C.cyan}" stroke-opacity="0.5"/>`);
+  [0, 1, 2, 3].forEach((i) => parts.push(`<rect x="${dx - 36 + i * 32}" y="${dy + 66 - [14, 24, 32, 38][i]}" width="20" height="${[14, 24, 32, 38][i]}" rx="3" fill="${C.cyanL}" opacity="0.8"/>`));
+  // Human-in-the-loop checkpoint badge
+  parts.push(`<circle cx="${dx + 110}" cy="${dy - 110}" r="30" fill="#0b0e10" stroke="${C.blueL}" stroke-width="3" filter="url(#glow)"/><path d="M${dx + 96} ${dy - 110} l10 11 l20 -24" stroke="${C.blueL}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
+  // Long workflow (days) collapsing to short (hours)
+  parts.push(`<rect x="120" y="672" width="560" height="10" rx="5" fill="#ffffff" opacity="0.08"/>`);
+  parts.push(`<rect x="120" y="692" width="90" height="10" rx="5" fill="url(#acc)"/>`);
   return frame(parts.join('\n'));
 })();
 
@@ -209,6 +224,46 @@ art['ree-robust-sourcing'] = (() => {
   parts.push(`<path d="${pts.map((p, k) => `${k ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')}" stroke="${C.cyan}" stroke-opacity="0.6" stroke-width="2.5" fill="none"/>`);
   parts.push(`<circle cx="910" cy="580" r="8" fill="${C.cyanL}" filter="url(#glow)"/>`);
   return frame(parts.join('\n'));
+})();
+
+// 10. Inference Lab: sparse MoE experts -> GPU/RAM/SSD memory tiers -> decode speed that falls off a cliff past the VRAM limit
+art['inference-lab'] = (() => {
+  const r = rng(41), parts = [];
+  // Left: expert grid (256 routed experts, only a few active per token)
+  const cols = 14, rows = 12, cell = 22, gx = 90, gy = 170;
+  const active = new Set();
+  while (active.size < 9) active.add(Math.floor(r() * cols * rows));
+  for (let i = 0; i < cols * rows; i++) {
+    const x = gx + (i % cols) * (cell + 6), y = gy + Math.floor(i / cols) * (cell + 6), on = active.has(i);
+    parts.push(`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="5" fill="${on ? C.violetL : '#ffffff'}" fill-opacity="${on ? 1 : 0.06}" stroke="${on ? C.violetL : '#ffffff'}" stroke-opacity="${on ? 1 : 0.12}" ${on ? 'filter="url(#glow)"' : ''}/>`);
+  }
+  const gw = cols * (cell + 6) - 6, gh = rows * (cell + 6) - 6;
+  // Router lines from active experts to the memory stack
+  const sx = 560;
+  // Middle: memory tiers (VRAM small + fast, RAM bigger, SSD dashed)
+  const tiers = [[225, 120, C.cyan, 'v'], [345, 170, C.blue, 'r'], [465, 220, C.violet, 's']];
+  tiers.forEach(([y, h, col, k], i) => {
+    const w = 150 + i * 36;
+    parts.push(`<path d="M${gx + gw + 14} ${gy + gh / 2} C ${gx + gw + 70} ${gy + gh / 2}, ${sx - 60} ${y + 30}, ${sx} ${y + 30}" stroke="${col}" stroke-opacity="0.4" stroke-width="1.6" fill="none" stroke-dasharray="${k === 's' ? '4 8' : '0'}"/>`);
+    parts.push(`<rect x="${sx}" y="${y}" width="${w}" height="60" rx="12" fill="#0b0e10" stroke="${col}" stroke-width="2.5" ${k === 'v' ? 'filter="url(#glow)"' : ''} ${k === 's' ? 'stroke-dasharray="6 6"' : ''}/>`);
+    const fill = [0.92, 0.78, 0.35][i];
+    parts.push(`<rect x="${sx + 14}" y="${y + 24}" width="${((w - 28) * fill).toFixed(0)}" height="12" rx="6" fill="${col}" opacity="0.75"/>`);
+    parts.push(`<rect x="${sx + 14}" y="${y + 24}" width="${w - 28}" height="12" rx="6" fill="none" stroke="#ffffff" stroke-opacity="0.12"/>`);
+  });
+  // Right: decode throughput bars by context size, with a cliff when VRAM spills
+  const bx = 840, by = 600, vals = [0.95, 0.95, 0.93, 0.93, 0.3, 0.28];
+  parts.push(`<line x1="${bx - 20}" y1="${by}" x2="${bx + 290}" y2="${by}" stroke="#ffffff" stroke-opacity="0.25"/>`);
+  vals.forEach((v, i) => {
+    const h = 300 * v, x = bx + i * 48, bad = v < 0.5;
+    parts.push(`<rect x="${x}" y="${by - h}" width="30" height="${h.toFixed(0)}" rx="6" fill="${bad ? C.violetL : 'url(#accV)'}" opacity="${bad ? 0.9 : 0.8}" ${i === 3 ? 'filter="url(#glow)"' : ''}/>`);
+  });
+  // VRAM ceiling marker and cliff arrow
+  parts.push(`<line x1="${bx + 4 * 48 - 18}" y1="${by - 320}" x2="${bx + 4 * 48 - 18}" y2="${by + 12}" stroke="${C.violetL}" stroke-opacity="0.7" stroke-dasharray="5 7" stroke-width="2"/>`);
+  parts.push(`<path d="M${bx + 3 * 48 + 15} ${by - 300} L${bx + 4 * 48 + 15} ${by - 96}" stroke="${C.cyanL}" stroke-width="2.5" fill="none" stroke-dasharray="3 7"/>`);
+  // Bottom telemetry line
+  const pts = Array.from({ length: 60 }, (_, k) => [120 + k * 9, 690 - Math.abs(Math.sin(k * 0.4)) * 10 - r() * 6]);
+  parts.push(`<path d="${pts.map((p, k) => `${k ? 'L' : 'M'}${p[0]} ${p[1].toFixed(1)}`).join(' ')}" stroke="url(#acc)" stroke-width="2.5" fill="none" stroke-opacity="0.7"/>`);
+  return frame(parts.join('\n'), [[250, 330, C.violet], [700, 400, C.blue], [1000, 250, C.cyan]]);
 })();
 
 for (const [slug, svg] of Object.entries(art)) fs.writeFileSync(path.join(OUT, `${slug}.svg`), svg);
